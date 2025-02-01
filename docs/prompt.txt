@@ -1,0 +1,108 @@
+can you generate rust modules from the json schema KerML.json using the following rules:
+- rename all the child elements to snake_case, using the macro #[serde(rename = "...")]
+-- special characters should be replaced in the struct
+-- the original schema name should be in the original case
+- elements which have a child element with a $comment element, have the type of another element in the schema where the items.$comment value matches another elements $id property.
+- elements which have a 'oneOf' child property have a type of the first child or null so should be an Option
+- elements that have an 'anyOf' child property will have a Default type defined as the first child element and will be of the default type, or one of the referenced types in the other child elements $ref value, which matches another elements $id
+- serde_json::Value should always be resolved to either a datatype or another element by it's $id
+- reduce the amount of duplication by identifying shared sets of elements and create abstract elements
+- provide an Impl for each Struct with getters and setters
+
+
+for each element in the model, if the element has an anyOf element, find the element in the anyOf array that has the type of 'object' and then modify the parent element so that the properties are a direct child of it.
+Then, every other child of 'anyOf' should have a $ref which will refer to the $id of another top level element in the model.  This model should
+have all of the properties of this element as this signifies that it extends (in an OOP way) this one.  Because of that, we should replace the
+set of matching properties with a single property, that has the type of this element.
+
+For example:
+
+"AnotherElement": {
+    "$id": "https://www.omg.org/spec/KerML/20240201/AnotherElement",
+    "title": "AnotherElement",
+    "properties": {
+        "@id": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "@type": {
+            "type": "string",
+            "const": "AnnotatingElement"
+        },
+        "aliasIds": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "anotherProp": {
+            "type": "string"
+        }
+    }
+},
+"AnyOfElement": {
+    "$id": "https://www.omg.org/spec/KerML/20240201/AnyOfElement",
+    "title": "AnnotatingElement",
+    "anyOf": [
+        {
+            "type": "object",
+            "properties": {
+                "@id": {
+                    "type": "string",
+                    "format": "uuid"
+                },
+                "@type": {
+                    "type": "string",
+                    "const": "AnnotatingElement"
+                },
+                "aliasIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        {
+            "$ref": "https://www.omg.org/spec/KerML/20240201/AnotherElement"
+        }
+    ]
+}
+
+should be transformed to:
+
+"AnotherElement": {
+    "$id": "https://www.omg.org/spec/KerML/20240201/AnotherElement",
+    "title": "AnotherElement",
+    "properties": {
+        "AnyOfElement": {
+            "$ref": "https://www.omg.org/spec/KerML/20240201/Identified",
+            "$comment": "https://www.omg.org/spec/KerML/20240201/AnyOfElement"
+        },
+        "anotherProp": {
+            "type": "string"
+        }
+    }
+},
+"AnyOfElement": {
+    "$id": "https://www.omg.org/spec/KerML/20240201/AnyOfElement",
+    "title": "AnyOfElement",
+    "properties": {
+        "@id": {
+            "type": "string",
+            "format": "uuid"
+        },
+        "@type": {
+            "type": "string",
+            "const": "AnyOfElement"
+        },
+        "aliasIds": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        }
+    }
+}
+
+note: the value of $ref when appearing with a $comment refers to the schema identifier and should be set by an argument

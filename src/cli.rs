@@ -1,0 +1,45 @@
+use clap::Parser;
+use std::path::{Path, PathBuf};
+
+/// Command-line arguments structure
+#[derive(Parser, Debug)]
+#[command(author, version, about, long_about = None)]
+pub struct Args {
+    /// Path to the JSON schema file (supports relative paths)
+    #[arg(short, long, help = "Path to the input JSON schema file")]
+    pub schema: PathBuf,
+
+    /// Output path for the generated Rust file (supports relative paths)
+    #[arg(short, long, default_value = "generated_structs.rs", help = "Path for the output Rust file")]
+    pub output: PathBuf,
+}
+
+impl Args {
+    /// Parse the command-line arguments
+    pub fn parse_args() -> Self {
+        Args::parse()
+    }
+
+    /// Get the absolute path of the schema file
+    pub fn schema_absolute(&self) -> PathBuf {
+        self.schema.canonicalize().unwrap_or_else(|_| {
+            panic!(
+                "Failed to resolve the schema file path: {:?}",
+                self.schema
+            )
+        })
+    }
+
+    /// Get the absolute path of the output file
+    pub fn output_absolute(&self) -> PathBuf {
+        self.output.canonicalize().unwrap_or_else(|_| {
+            // If the output file doesn't exist, canonicalize its parent directory
+            let parent = self.output.parent().unwrap_or_else(|| Path::new("."));
+            parent
+                .canonicalize()
+                .unwrap_or_else(|_| panic!("Failed to resolve the output path: {:?}", self.output))
+                .join(self.output.file_name().unwrap())
+        })
+    }
+
+}

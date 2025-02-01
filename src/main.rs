@@ -1,16 +1,15 @@
 mod cli;
-mod model;
+mod directory;
 mod schema;
-mod element_transformer;
-mod rules;
-mod writer;
+mod model;
+mod translator;
 mod util;
+mod writer;
 
 use cli::Args;
-use model::SchemaModel;
+use model::Model;
 use schema::Schema;
-use element_transformer::ElementTransformer;
-use writer::ModelWriter;
+use writer::{LibWriter, ModelWriter, CargoWriter};
 
 fn main() {
     // Parse command-line arguments
@@ -33,7 +32,21 @@ fn main() {
     };
 
     // Build the schema model
-    let mut model = match SchemaModel::from_schema(&schema.root) {
+    let root_schema = schema
+        .root
+        .get("$schema")
+        .ok_or_else(|| {
+            eprintln!("Error: Missing 'schema' field in the root object.");
+            return;
+        })
+        .ok()
+        .unwrap()
+        .as_str()
+        .unwrap();
+
+    let name = schema_path.file_stem().and_then(|f| f.to_str()).unwrap();
+    
+    let model = match Model::from_definition(root_schema, name, schema.root.clone()) {
         Ok(model) => model,
         Err(e) => {
             eprintln!("Error: {}", e);
@@ -41,20 +54,26 @@ fn main() {
         }
     };
 
-    // Initialize the transformer
-    let mut transformer = ElementTransformer::new();
+    let src_dir = &output_path.join("src");
 
-    // Add transformation rules
-    transformer.add_rule(Box::new(rules::any_of::AnyOfRule::new()));
-
-    // Apply the transformation rules
-    transformer.apply_rules(&mut model);
-
-    // write the extracted model elements
-    let writer = ModelWriter::new();
-    match writer.write_model(&model, &output_path) {
-        Ok(_) => println!("Model written to {}", output_path.display()),
+    // Write the extracted model elements
+    let model_writer = ModelWriter::new();
+    match model_writer.write(&model, &src_dir) {
+        Ok(_) => println!("Model written to {}", src_dir.display()),
         Err(e) => eprintln!("Error: {}", e),
-    }
-    
+    };
+
+    // Write the lib file to the output directory
+    let lib_writer = LibWriter::new();
+    match lib_writer.write( &model, &src_dir) {
+        Ok(_) => println!("Lib written to {}", src_dir.display()),
+        Err(e) => eprintln!("Error: {}", e),
+    };
+
+    // Write the cargo.toml file to the output directory
+    let cargo_writer = CargoWriter::new(&model.name);
+    match cargo_writer.write( &output_path) {
+        Ok(_) => println!("Cargo.toml written to {}", src_dir.display()),
+        Err(e) => eprintln!("Error: {}", e),
+    };
 }

@@ -1,5 +1,4 @@
 use clap::Parser;
-use std::fs;
 use std::path::{Path, PathBuf};
 
 /// Command-line arguments structure
@@ -43,38 +42,4 @@ impl Args {
         })
     }
 
-    /// Validate the schema file exists and is readable
-    pub fn validate_schema(&self) {
-        if !self.schema.exists() || !self.schema.is_file() {
-            panic!(
-                "The schema file does not exist or is not a file: {:?}",
-                self.schema
-            );
-        }
-        if let Err(e) = fs::read(&self.schema) {
-            panic!(
-                "Failed to read the schema file: {:?}. Error: {}",
-                self.schema, e
-            );
-        }
-    }
-
-    /// Validate the output path is writable
-    pub fn validate_output(&self) {
-        let parent_dir = self.output.parent().unwrap_or_else(|| Path::new("."));
-        if !parent_dir.exists() {
-            panic!(
-                "The output directory does not exist: {:?}",
-                parent_dir
-            );
-        }
-        if fs::write(&self.output, b"").is_err() {
-            panic!(
-                "Cannot write to the output file: {:?}",
-                self.output
-            );
-        }
-        // Clean up the empty file created for testing writability
-        let _ = fs::remove_file(&self.output);
-    }
 }

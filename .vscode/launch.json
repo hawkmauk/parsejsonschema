@@ -1,0 +1,48 @@
+{
+    // Use IntelliSense to learn about possible attributes.
+    // Hover to view descriptions of existing attributes.
+    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug executable 'jsonschema2rust'",
+            "cargo": {
+                "args": [
+                    "build",
+                    "--bin=jsonschema2rust",
+                    "--package=jsonschema2rust",
+                ],
+                "filter": {
+                    "name": "jsonschema2rust",
+                    "kind": "bin"
+                }
+            },
+            "args": [
+                "--schema=${workspaceFolder}/test/KerML.json",
+                "--output=${workspaceFolder}/temp"
+            ],
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "name": "Debug unit tests in executable 'jsonschema2rust'",
+            "cargo": {
+                "args": [
+                    "test",
+                    "--no-run",
+                    "--bin=jsonschema2rust",
+                    "--package=jsonschema2rust"
+                ],
+                "filter": {
+                    "name": "jsonschema2rust",
+                    "kind": "bin"
+                }
+            },
+            "args": [],
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

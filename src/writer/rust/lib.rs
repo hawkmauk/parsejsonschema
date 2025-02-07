@@ -1,8 +1,4 @@
-use std::path::Path;
-use std::io::Result;
 use crate::model::{Model, Named};
-
-use super::super::write_file;
 use crate::translator::rust::ModuleNameDecorator;
 
 pub struct LibWriter;
@@ -11,8 +7,7 @@ impl LibWriter {
     pub fn new() -> Self {
         Self {}
     }
-
-    pub fn write(&self, schema: &Model, output_dir: &Path) -> Result<()> {
+    pub fn to_string(&self, schema: &Model) -> String {
         let mut content = String::new();
         content.push_str("extern crate serde;\n");
         content.push_str("extern crate serde_json;\n");
@@ -48,7 +43,7 @@ impl LibWriter {
                 decorated_def.module_name(),
                 decorated_def.name()));
         });
-        
-        write_file("lib", "rs", output_dir, content)
+
+        content
     }
 }

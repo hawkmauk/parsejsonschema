@@ -9,7 +9,7 @@ mod writer;
 use cli::Args;
 use model::Model;
 use schema::Schema;
-use writer::{LibWriter, ModelWriter, CargoWriter};
+use writer::{Writer, RustWriter};
 
 fn main() {
     // Parse command-line arguments
@@ -54,26 +54,10 @@ fn main() {
         }
     };
 
-    let src_dir = &output_path.join("src");
-
-    // Write the extracted model elements
-    let model_writer = ModelWriter::new();
-    match model_writer.write(&model, &src_dir) {
-        Ok(_) => println!("Model written to {}", src_dir.display()),
+    let rust_writer = RustWriter::new(model, output_path.clone());
+    match rust_writer.write() {
+        Ok(_) => println!("Schema written to {}", output_path.display()),
         Err(e) => eprintln!("Error: {}", e),
     };
 
-    // Write the lib file to the output directory
-    let lib_writer = LibWriter::new();
-    match lib_writer.write( &model, &src_dir) {
-        Ok(_) => println!("Lib written to {}", src_dir.display()),
-        Err(e) => eprintln!("Error: {}", e),
-    };
-
-    // Write the cargo.toml file to the output directory
-    let cargo_writer = CargoWriter::new(&model.name);
-    match cargo_writer.write( &output_path) {
-        Ok(_) => println!("Cargo.toml written to {}", src_dir.display()),
-        Err(e) => eprintln!("Error: {}", e),
-    };
 }

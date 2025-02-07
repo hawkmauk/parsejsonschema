@@ -1,8 +1,3 @@
-use std::path::Path;
-use std::io::Result;
-
-use super::super::write_file;
-
 pub struct CargoWriter {
     name: String,
     version: String,
@@ -27,7 +22,7 @@ impl CargoWriter {
         }
     }
 
-    pub fn write(&self, output_dir: &Path) -> Result<()> {
+    pub fn to_string(&self) -> String {
         let mut content = String::new();
 
         content.push_str(
@@ -63,9 +58,8 @@ features = [
     self.serde_json,
     self.chrono,
     self.uuid
-).as_ref()
-        );
-        
-        write_file("cargo", "toml", output_dir, content)
+).as_str());
+
+    content
     }
 }

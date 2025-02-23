@@ -54,10 +54,23 @@ fn main() {
         }
     };
 
-    let rust_writer = RustWriter::new(model, output_path.clone());
-    match rust_writer.write() {
-        Ok(_) => println!("Schema written to {}", output_path.display()),
-        Err(e) => eprintln!("Error: {}", e),
-    };
+    println!("Writing model: {}", model.id);
+    match args.format {
+        cli::OutputFormat::Rust => {
+            let rust_writer = RustWriter::new(model, output_path.clone());
+            match rust_writer.write() {
+                Ok(_) => println!("Schema written to {}", output_path.display()),
+                Err(e) => eprintln!("Error: {}", e),
+            };
+        },
+        cli::OutputFormat::Lalrpop => {
+            let lalrpop_writer = writer::LalrpopWriter::new(model, output_path.clone());
+            match lalrpop_writer.write() {
+                Ok(_) => println!("Schema written to {}", output_path.display()),
+                Err(e) => eprintln!("Error: {}", e),
+            };
+        },
+    }
+
 
 }

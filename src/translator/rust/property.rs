@@ -1,8 +1,10 @@
-use crate::model::{DatatypeKind, Property};
 use super::translate_datatype;
+use crate::model::{DatatypeKind, Property};
 
+pub fn interface() -> String {
+    String::from("__INTERFACE__")
+}
 pub fn translate(p: &Property) -> String {
-
     let field_type;
 
     if let Some(format) = &p.format {
@@ -34,32 +36,37 @@ pub fn translate(p: &Property) -> String {
         field_type = translate_datatype(p.datatype.as_ref().unwrap());
     }
 
-    let default_value;
-    if p.value.is_some() {
-        // default value will call a default function that
-        //is defined in the defaults() method below
-        default_value = format!(", default = \"default_{}\"", p.name );
-    } else if field_type == "uuid::Uuid" {
-        default_value = ", default = \"uuid::Uuid::new_v4\"".to_string();
-    } else if field_type == "chrono::DateTime" {
-        default_value = ", default = \"chrono::Utc::now\"".to_string();
-    } else {
-        default_value = String::new();
-    }
-
-    //put it all together
-    format!(
-        "    #[serde(rename = \"{}\"{})]
+    if p.value == Some(interface()) {
+        format!(
+            "    #[serde(flatten)]
     pub {}: {}",
-        p.original_name, default_value, p.name, field_type
-    )
+            p.name, field_type
+        )
+    } else {
+        let default_value;
+        if p.value.is_some() {
+            // default value will call a default function that
+            //is defined in the defaults() method below
+            default_value = format!(", default = \"default_{}\"", p.name);
+        } else if field_type == "uuid::Uuid" {
+            default_value = ", default = \"uuid::Uuid::new_v4\"".to_string();
+        } else if field_type == "chrono::DateTime" {
+            default_value = ", default = \"chrono::Utc::now\"".to_string();
+        } else {
+            default_value = String::new();
+        }
+
+        //put it all together
+        format!(
+            "    #[serde(rename = \"{}\"{})]
+    pub {}: {}",
+            p.original_name, default_value, p.name, field_type
+        )
+    }
 }
 
 pub fn defaults(p: &Property) -> Option<String> {
-
-
-    if p.value.is_some(){
-
+    if p.value.is_some() && p.value != Some(interface()) {
         let mut code = String::new();
         let fn_name = format!("default_{}", p.name); // Generates function name
         let parser;
@@ -70,13 +77,19 @@ pub fn defaults(p: &Property) -> Option<String> {
                     parser = format!("\"{}\".to_string()", p.value.as_ref().unwrap());
                 }
                 "integer" => {
-                    parser = format!("\"{}\".parse().expect(\"Failed to parse integer\")", p.value.as_ref().unwrap());
+                    parser = format!(
+                        "\"{}\".parse().expect(\"Failed to parse integer\")",
+                        p.value.as_ref().unwrap()
+                    );
                 }
                 "boolean" => {
                     parser = format!("matches!(\"{}\".to_lowercase().as_str(), \"true\" | \"1\" | \"yes\" | \"on\")", p.value.as_ref().unwrap());
                 }
                 "number" => {
-                    parser = format!("\"{}\".parse().expect(\"Failed to parse float\")", p.value.as_ref().unwrap());
+                    parser = format!(
+                        "\"{}\".parse().expect(\"Failed to parse float\")",
+                        p.value.as_ref().unwrap()
+                    );
                 }
                 _ => {
                     // default to trying to convert to string
@@ -84,23 +97,28 @@ pub fn defaults(p: &Property) -> Option<String> {
                 }
             },
             Some(DatatypeKind::Array(_)) => {
-                parser = format!("\"serde_json::from_str(\"{}\").expect(\"Failed to parse array\")\"", p.value.as_ref().unwrap());
+                parser = format!(
+                    "\"serde_json::from_str(\"{}\").expect(\"Failed to parse array\")\"",
+                    p.value.as_ref().unwrap()
+                );
             }
             Some(DatatypeKind::OneOf(_)) => {
                 parser = format!("\"{}\".to_string()", p.value.as_ref().unwrap());
             }
             Some(DatatypeKind::Ref(_)) => {
                 parser = format!("\"{}\".to_string()", p.value.as_ref().unwrap());
-            },
+            }
             _ => {
                 parser = format!("\"{}\".to_string()", p.value.as_ref().unwrap());
             }
         }
-    
+
         // Generate the function code
         code.push_str(&format!(
             "fn {}() -> {} {{\n    {}\n}}\n",
-            fn_name, translate_datatype(p.datatype.as_ref().unwrap()), parser
+            fn_name,
+            translate_datatype(p.datatype.as_ref().unwrap()),
+            parser
         ));
 
         Some(code)

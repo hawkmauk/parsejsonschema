@@ -1,7 +1,7 @@
 use serde_json::Value;
 
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct BaseFormat {
     pub datatype: String,
 }

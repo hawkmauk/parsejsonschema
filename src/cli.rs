@@ -1,6 +1,11 @@
 use clap::Parser;
 use std::path::{Path, PathBuf};
 
+#[derive(clap::ValueEnum, Clone, Debug)]
+pub enum OutputFormat {
+    Rust,
+    Lalrpop
+}
 /// Command-line arguments structure
 #[derive(Parser, Debug)]
 #[command(author, version, about, long_about = None)]
@@ -10,8 +15,12 @@ pub struct Args {
     pub schema: PathBuf,
 
     /// Output path for the generated Rust file (supports relative paths)
-    #[arg(short, long, default_value = "generated_structs.rs", help = "Path for the output Rust file")]
+    #[arg(short, long, default_value = "./temp", help = "Path for the output Rust files")]
     pub output: PathBuf,
+
+    /// format of the output
+    #[arg(short, long, help = "Format of the output", default_value = "rust", value_enum)]
+    pub format: OutputFormat
 }
 
 impl Args {

@@ -34,38 +34,40 @@ impl Writer for RustWriter {
 
         let src_dir = self.output_dir.join("src");
 
+        let ext = "rs";
+
         // Write the enums to the output directory
         for element in &self.model.r#enums {
             // Write out the file
-            self.write_file(&element.name, "rs", src_dir.as_path(), RustTranslator::translate_enum(&element))
+            RustWriter::write_file(&element.name, ext, src_dir.as_path(), RustTranslator::translate_enum(&element), false)
                 .map_err(|_| format!("Failed to write {}", element.name))
                 .ok();
         }
         // Write the interfaces to the output directory
         for element in &self.model.interfaces {
             // Write out the file
-            self.write_file(&element.name, "rs", src_dir.as_path(), RustTranslator::translate_interface(&element))
+            RustWriter::write_file(&element.name, ext, src_dir.as_path(), RustTranslator::translate_interface(&element), false)
                 .map_err(|_| format!("Failed to write {}", element.name))
                 .ok();
         }
         // Write the classes to the output directory
         for element in &self.model.classes {
             // Write out the file
-            self.write_file(&element.name, "rs", src_dir.as_path(), RustTranslator::translate_class(&element))
+            RustWriter::write_file(&element.name, ext, src_dir.as_path(), RustTranslator::translate_class(&element), false)
                 .map_err(|_| format!("Failed to write {}", element.name))
                 .ok();
         }
 
         // Write the lib file to the output directory
         let lib_writer = LibWriter::new();
-        self.write_file("lib", "rs", src_dir.as_path(), lib_writer.to_string( &self.model ))
+        RustWriter::write_file("lib", ext, src_dir.as_path(), lib_writer.to_string( &self.model ), false)
                 .map_err(|_| format!("Failed to write lib.rs"))
                 .ok();
 
         // Write the cargo.toml file to the output directory
         let cargo_writer = CargoWriter::new(self.model.name.as_str());
-        self.write_file("Cargo", "toml", self.output_dir.as_path(), cargo_writer.to_string())
-                .map_err(|_| format!("Failed to write lib.rs"))
+        RustWriter::write_file("Cargo", "toml", self.output_dir.as_path(), cargo_writer.to_string(), false)
+                .map_err(|_| format!("Failed to write Cargo.toml"))
                 .ok();
 
         Ok(())

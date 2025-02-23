@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use crate::util::sanitize_field_name;
 use super::datatype;
 use super::DatatypeKind;
@@ -5,7 +7,7 @@ use serde_json::Value;
 pub use super::Named;
 
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct Property {
     pub original_name: String,
     pub name: String,
@@ -34,7 +36,7 @@ impl Property {
         })
     }
 
-    pub fn from_definition_array(properties: Value) -> Result<Vec<Property>, String> {
+    pub fn from_definition_array(properties: Value) -> Result<HashSet<Property>, String> {
         // Expect `properties` to be an object directly
         let defs = properties
             .as_object()
@@ -44,7 +46,7 @@ impl Property {
         let schema_properties = defs
             .iter()
             .map(|(name, def)| Property::from_definition(name, def.clone()))
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<Result<HashSet<_>, _>>()?;
 
         Ok(schema_properties)
     }

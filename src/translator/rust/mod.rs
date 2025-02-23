@@ -4,6 +4,9 @@ mod interface;
 mod class;
 mod property;
 mod module_name_decorator;
+mod composition_decorator;
+
+pub use composition_decorator::CompositionDecorator;
 pub use module_name_decorator::ModuleNameDecorator;
 use crate::model::{DatatypeKind, Enum, Class, Interface};
 use super::Translator;
@@ -12,7 +15,8 @@ pub struct RustTranslator;
 
 impl Translator<String> for RustTranslator {
     fn translate_class(kind: &Class) -> String {
-        class::translate(kind)
+        let decorator = CompositionDecorator::new(kind.clone());
+        class::translate(&decorator)
     }
     fn translate_datatype(kind: &DatatypeKind) -> String {
         match kind {

@@ -1,5 +1,5 @@
 use super::translate_datatype;
-use crate::model::{DatatypeKind, Property};
+use crate::{model::{DatatypeKind, Property}, util::sanitize_field_name};
 
 pub fn interface() -> String {
     String::from("__INTERFACE__")
@@ -40,7 +40,7 @@ pub fn translate(p: &Property) -> String {
         format!(
             "    #[serde(flatten)]
     pub {}: {}",
-            p.name, field_type
+            sanitize_field_name(&p.name), field_type
         )
     } else {
         let default_value;
@@ -60,7 +60,7 @@ pub fn translate(p: &Property) -> String {
         format!(
             "    #[serde(rename = \"{}\"{})]
     pub {}: {}",
-            p.original_name, default_value, p.name, field_type
+            p.original_name, default_value, sanitize_field_name(&p.name), field_type
         )
     }
 }

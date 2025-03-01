@@ -20,7 +20,10 @@ pub struct Args {
 
     /// format of the output
     #[arg(short, long, help = "Format of the output", default_value = "rust", value_enum)]
-    pub format: OutputFormat
+    pub format: OutputFormat,
+
+    #[arg(long, help = "Use composition for any_of properties", default_value = "false")]
+    pub use_composition: bool
 }
 
 impl Args {
@@ -50,5 +53,4 @@ impl Args {
                 .join(self.output.file_name().unwrap())
         })
     }
-
 }

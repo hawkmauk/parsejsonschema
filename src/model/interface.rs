@@ -20,16 +20,16 @@ impl Interface {
             .map(|id| id.to_string());
         
         // add the Implementation of this to the directory
-        if id.is_some() {
-            let interface_id = id.as_ref().unwrap();
-            directory.add_interface(interface_id.as_ref(), interface_id.to_string());
-            implementations.push(interface_id.to_string());
-        }
+        // if id.is_some() {
+        //     let interface_id = id.as_ref().unwrap();
+        //     directory.add_interface(interface_id.as_ref(), interface_id.to_string());
+        //     implementations.push(interface_id.to_string());
+        // }
 
         // Extract "anyOf" as an array of owned `Value`
         let any_of_array = definition
             .get_mut("anyOf")
-            .and_then(|v| Some(v.take()))
+            //.and_then(|v| Some(v.take()))
             .and_then(|v| v.as_array().cloned());
 
         if let Some(mut any_of_array) = any_of_array {

@@ -4,6 +4,7 @@ use std::io::Result;
 pub use cargo::CargoWriter;
 mod lib;
 pub use lib::LibWriter;
+use crate::cli::Args;
 pub use crate::model::Model;
 
 use crate::translator::{Translator, RustTranslator};
@@ -16,13 +17,15 @@ pub fn add_rust_header( str: String ) -> String {
 }
 
 pub struct RustWriter{
+    config: Args,
     model: Model,
     output_dir: PathBuf
 }
 
 impl RustWriter {
-    pub fn new( model: Model, output_dir: PathBuf ) -> RustWriter {
+    pub fn new( config: Args, model: Model, output_dir: PathBuf ) -> RustWriter {
         RustWriter {
+            config,
             model,
             output_dir
         }
@@ -53,7 +56,7 @@ impl Writer for RustWriter {
         // Write the classes to the output directory
         for element in &self.model.classes {
             // Write out the file
-            RustWriter::write_file(&element.name, ext, src_dir.as_path(), RustTranslator::translate_class(&element), false)
+            RustWriter::write_file(&element.name, ext, src_dir.as_path(), RustTranslator::translate_class(&element, self.config.use_composition), false)
                 .map_err(|_| format!("Failed to write {}", element.name))
                 .ok();
         }

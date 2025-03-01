@@ -13,7 +13,9 @@ pub struct CompositionDecorator {
 
 impl CompositionDecorator {
     pub fn new(subject: Class) -> CompositionDecorator {
-        CompositionDecorator { subject }
+        CompositionDecorator {
+            subject
+        }
     }
 }
 
@@ -43,7 +45,6 @@ impl HasProperties for CompositionDecorator {
                     let mut new_props = self.subject.properties.clone();
 
                     for interface_id in &extends.interface {
-
                         if interface_id == &self.subject.id {
                             return new_props
                         }
@@ -57,13 +58,14 @@ impl HasProperties for CompositionDecorator {
                                 .difference(&interface_props)
                                 .cloned()
                                 .collect();
-
+                            
                             // Now add a single "interface" property to represent the entire interface.
                             let interface_property = Property {
                                 original_name: interface_class.name().to_string(),
                                 name: to_snake_case(interface_class.name()),
                                 datatype: Some(DatatypeKind::Ref(Box::new(Ref{
-                                    datatype: interface_id.to_string()
+                                    datatype: interface_id.to_string(),
+                                    is_composite: true
                                 }))),
                                 format: None,
                                 value: Some(super::property::interface())

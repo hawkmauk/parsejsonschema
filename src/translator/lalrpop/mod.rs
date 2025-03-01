@@ -10,7 +10,7 @@ pub struct LalrpopTranslator;
 
 impl Translator<String> for LalrpopTranslator {
 
-    fn translate_class(kind: &Class) -> String {
+    fn translate_class(kind: &Class, _use_composition: bool) -> String {
         class::translate(kind)
     }
     fn translate_datatype(kind: &DatatypeKind) -> String {

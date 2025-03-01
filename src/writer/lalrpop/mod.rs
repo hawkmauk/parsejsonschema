@@ -1,18 +1,21 @@
 use std::path::PathBuf;
 use std::io::Result;
+use crate::cli::Args;
 pub use crate::model::Model;
 mod tokens;
 mod root;
 use super::Writer;
 
 pub struct LalrpopWriter{
+    config: Args,
     model: Model,
     output_dir: PathBuf
 }
 
 impl LalrpopWriter {
-    pub fn new( model: Model, output_dir: PathBuf ) -> LalrpopWriter {
+    pub fn new( config: Args, model: Model, output_dir: PathBuf ) -> LalrpopWriter {
         LalrpopWriter {
+            config,
             model,
             output_dir
         }

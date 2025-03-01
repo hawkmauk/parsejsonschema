@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::hash::{Hash, Hasher};
 
 use crate::util::sanitize_field_name;
 use super::datatype;
@@ -7,7 +8,7 @@ use serde_json::Value;
 pub use super::Named;
 
 
-#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone)]
 pub struct Property {
     pub original_name: String,
     pub name: String,
@@ -15,6 +16,23 @@ pub struct Property {
     pub format: Option<String>,
     pub value: Option<String>
 }
+
+// Implement PartialEq to compare only the `name` field
+impl PartialEq for Property {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+    }
+}
+
+// Implement Hash to hash only the `name` field
+impl Hash for Property {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.name.hash(state);
+    }
+}
+
+// Eq is a marker trait that depends on PartialEq
+impl Eq for Property {}
 
 impl Property {
     pub fn from_definition(name: &str, definition: Value) -> Result<Property, String> {

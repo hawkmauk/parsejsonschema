@@ -14,9 +14,17 @@ use super::Translator;
 pub struct RustTranslator;
 
 impl Translator<String> for RustTranslator {
-    fn translate_class(kind: &Class) -> String {
-        let decorator = CompositionDecorator::new(kind.clone());
-        class::translate(&decorator)
+    fn translate_class(kind: &Class, use_composition: bool) -> String {
+
+        match use_composition {
+            true => {
+                let decorator = CompositionDecorator::new(kind.clone());
+                class::translate(&decorator)
+            },
+            false => {
+                class::translate(kind)
+            }
+        }
     }
     fn translate_datatype(kind: &DatatypeKind) -> String {
         match kind {

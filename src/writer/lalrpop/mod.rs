@@ -1,22 +1,15 @@
 use std::path::PathBuf;
 use std::io::Result;
-use crate::cli::Args;
-pub use crate::model::Model;
-mod tokens;
 mod root;
 use super::Writer;
 
 pub struct LalrpopWriter{
-    config: Args,
-    model: Model,
     output_dir: PathBuf
 }
 
 impl LalrpopWriter {
-    pub fn new( config: Args, model: Model, output_dir: PathBuf ) -> LalrpopWriter {
+    pub fn new( output_dir: PathBuf ) -> LalrpopWriter {
         LalrpopWriter {
-            config,
-            model,
             output_dir
         }
     }
@@ -42,7 +35,6 @@ impl Writer for LalrpopWriter {
 
         // Generate token definitions
         rules.push("// Tokens".to_string());
-        tokens::add_tokens(&mut rules);
         rules.push("// Rules".to_string());
         root::add_rules(&mut rules);
 

@@ -9,7 +9,6 @@ pub struct Ref {
 
 impl Ref {
     pub fn from_definition(definition: &Value) -> Result<Self, String> {
-        let mut datatype: String;
         if let Some(ref_value) = definition.get("$comment").and_then(Value::as_str) {
             return Ok(Self{
                 datatype: ref_value.to_string(),

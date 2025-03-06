@@ -64,7 +64,7 @@ fn main() {
             };
         },
         cli::OutputFormat::Lalrpop => {
-            let lalrpop_writer = writer::LalrpopWriter::new(args, model, output_path.clone());
+            let lalrpop_writer = writer::LalrpopWriter::new( output_path.clone());
             match lalrpop_writer.write() {
                 Ok(_) => println!("Schema written to {}", output_path.display()),
                 Err(e) => eprintln!("Error: {}", e),

@@ -58,7 +58,7 @@ impl Model {
             // parse the element
             if value.get("enum").is_some() {
                 // If the element has an `enum` field, add it to the `enums` vector
-                match Enum::from_definition(item_id, key, value.clone()) {
+                match Enum::from_definition(key, value.clone()) {
                     Ok(r#enum) => r#enums.push(r#enum),
                     Err(e) => return Err(format!("Error processing enum '{}': {}", key, e)),
                 }

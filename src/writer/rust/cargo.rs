@@ -34,7 +34,6 @@ edition = \"{}\"
 [lib]
 name = \"{}\"
 path = \"src/lib.rs\"
-crate-type = [\"cdylib\"]
 
 [dependencies]
 serde = {{ version = \"{}\", features = [\"derive\"] }}

@@ -21,7 +21,7 @@ impl Translator<String> for RustTranslator {
         if args.use_composition {
             let decorator = CompositionDecorator::new(kind.clone());
             if args.reference_with_uuid {
-                let reference_decorator = ReferenceDecorator::new(decorator);
+                let reference_decorator = ReferenceDecorator::new(decorator, args.clone());
                 class::translate(&reference_decorator)
             } else {
                 class::translate(&decorator)

@@ -7,7 +7,7 @@ pub enum OutputFormat {
     Lalrpop
 }
 /// Command-line arguments structure
-#[derive(Parser, Debug)]
+#[derive(Parser, Debug, Clone)]
 #[command(author, version, about, long_about = None)]
 pub struct Args {
     /// Path to the JSON schema file (supports relative paths)
@@ -26,7 +26,10 @@ pub struct Args {
     pub use_composition: bool,
 
     #[arg(long, help = "Use UUID references for properties that reference other schema objects", default_value = "false")]
-    pub reference_with_uuid: bool
+    pub reference_with_uuid: bool,
+
+    #[arg(long, help = "Identity property of the elements", default_value = "id")]
+    pub identity: String
 }
 
 impl Args {

@@ -5,25 +5,29 @@ mod class;
 mod property;
 mod module_name_decorator;
 mod composition_decorator;
+mod reference_decorator;
 
 pub use composition_decorator::CompositionDecorator;
 pub use module_name_decorator::ModuleNameDecorator;
+pub use reference_decorator::ReferenceDecorator;
 use crate::model::{DatatypeKind, Enum, Class, Interface};
 use super::Translator;
+use crate::cli::Args;
 
 pub struct RustTranslator;
 
 impl Translator<String> for RustTranslator {
-    fn translate_class(kind: &Class, use_composition: bool) -> String {
-
-        match use_composition {
-            true => {
-                let decorator = CompositionDecorator::new(kind.clone());
+    fn translate_class(kind: &Class, args: &Args) -> String {
+        if args.use_composition {
+            let decorator = CompositionDecorator::new(kind.clone());
+            if args.reference_with_uuid {
+                let reference_decorator = ReferenceDecorator::new(decorator);
+                class::translate(&reference_decorator)
+            } else {
                 class::translate(&decorator)
-            },
-            false => {
-                class::translate(kind)
             }
+        } else {
+            class::translate(kind)
         }
     }
     fn translate_datatype(kind: &DatatypeKind) -> String {

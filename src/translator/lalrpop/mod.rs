@@ -5,12 +5,13 @@ mod class;
 mod datatype;
 mod interface;
 mod property;
+use crate::cli::Args;
 
 pub struct LalrpopTranslator;
 
 impl Translator<String> for LalrpopTranslator {
 
-    fn translate_class(kind: &Class, _use_composition: bool) -> String {
+    fn translate_class(kind: &Class, args: &Args) -> String {
         class::translate(kind)
     }
     fn translate_datatype(kind: &DatatypeKind) -> String {

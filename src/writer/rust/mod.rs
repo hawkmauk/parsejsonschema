@@ -6,6 +6,7 @@ mod lib;
 pub use lib::LibWriter;
 use crate::cli::Args;
 pub use crate::model::Model;
+use crate::model::Class;
 
 use crate::translator::{Translator, RustTranslator};
 use crate::util::add_header;
@@ -29,6 +30,10 @@ impl RustWriter {
             model,
             output_dir
         }
+    }
+
+    fn translate_class(&self, element: &Class) -> String {
+        RustTranslator::translate_class(element, &self.config)
     }
 }
 
@@ -56,7 +61,7 @@ impl Writer for RustWriter {
         // Write the classes to the output directory
         for element in &self.model.classes {
             // Write out the file
-            RustWriter::write_file(&element.name, ext, src_dir.as_path(), RustTranslator::translate_class(&element, self.config.use_composition), false)
+            RustWriter::write_file(&element.name, ext, src_dir.as_path(), self.translate_class(element), false)
                 .map_err(|_| format!("Failed to write {}", element.name))
                 .ok();
         }

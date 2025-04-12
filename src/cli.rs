@@ -23,7 +23,10 @@ pub struct Args {
     pub format: OutputFormat,
 
     #[arg(long, help = "Use composition for any_of properties", default_value = "false")]
-    pub use_composition: bool
+    pub use_composition: bool,
+
+    #[arg(long, help = "Use UUID references for properties that reference other schema objects", default_value = "false")]
+    pub reference_with_uuid: bool
 }
 
 impl Args {

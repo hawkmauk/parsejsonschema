@@ -1,6 +1,6 @@
 use serde_json::Value;
 use super::Named;
-use crate::directory::Directory;
+use crate::repository::{RepositoryManager, Repository};
 
 #[derive(Debug, Clone)]
 pub struct Interface {
@@ -12,24 +12,17 @@ pub struct Interface {
 impl Interface {
     pub fn from_definition(name: &str, mut definition: Value) -> Result<Self, String> {
 
-        let directory = Directory::instance();
+        let class_repository = RepositoryManager::get_class_repository();
         let mut implementations = Vec::new();
 
         let id = definition.get("$id")
             .and_then(|v| v.as_str())
             .map(|id| id.to_string());
-        
-        // add the Implementation of this to the directory
-        if id.is_some() {
-            let interface_id = id.as_ref().unwrap();
-            directory.add_interface(interface_id.as_ref(), interface_id.to_string());
-            implementations.push(interface_id.to_string());
-        }
 
         // Extract "anyOf" as an array of owned `Value`
         let any_of_array = definition
             .get_mut("anyOf")
-            .and_then(|v| Some(v.take()))
+            //.and_then(|v| Some(v.take()))
             .and_then(|v| v.as_array().cloned());
 
         if let Some(mut any_of_array) = any_of_array {
@@ -40,13 +33,13 @@ impl Interface {
                     if let Some(comment) = item.get("$comment").and_then(Value::as_str) {
                         if id.is_some() {
                             let interface_id = id.as_ref().unwrap();
-                            directory.add_interface(comment, interface_id.to_string());
+                            class_repository.add_implementer(comment, interface_id.to_string());
                             implementations.push(comment.to_string());
                         }
                     } else {
                         if id.is_some() {
                             let interface_id = id.as_ref().unwrap();
-                            directory.add_interface(ref_value, interface_id.to_string());
+                            class_repository.add_implementer(ref_value, interface_id.to_string());
                             implementations.push(ref_value.to_string());
                         }
                     }

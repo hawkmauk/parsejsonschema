@@ -7,15 +7,15 @@
         {
             "type": "lldb",
             "request": "launch",
-            "name": "Debug executable 'jsonschema2rust'",
+            "name": "Debug executable 'parsejsonschema'",
             "cargo": {
                 "args": [
                     "build",
-                    "--bin=jsonschema2rust",
-                    "--package=jsonschema2rust",
+                    "--bin=parsejsonschema",
+                    "--package=parsejsonschema",
                 ],
                 "filter": {
-                    "name": "jsonschema2rust",
+                    "name": "parsejsonschema",
                     "kind": "bin"
                 }
             },
@@ -28,16 +28,16 @@
         {
             "type": "lldb",
             "request": "launch",
-            "name": "Debug unit tests in executable 'jsonschema2rust'",
+            "name": "Debug unit tests in executable 'parsejsonschema'",
             "cargo": {
                 "args": [
                     "test",
                     "--no-run",
-                    "--bin=jsonschema2rust",
-                    "--package=jsonschema2rust"
+                    "--bin=parsejsonschema",
+                    "--package=parsejsonschema"
                 ],
                 "filter": {
-                    "name": "jsonschema2rust",
+                    "name": "parsejsonschema",
                     "kind": "bin"
                 }
             },

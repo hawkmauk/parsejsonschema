@@ -15,7 +15,7 @@ mod named;
 pub use named::Named;
 mod has_properties;
 pub use has_properties::HasProperties;
-use crate::directory::Directory;
+use crate::repository::{RepositoryManager, Repository};
 
 
 #[derive(Debug, Clone, Eq, PartialEq, Hash)]
@@ -52,7 +52,7 @@ impl Model {
         // Iterate through the definitions in `$defs`
         for (key, value) in defs {
             // add the definition to the dictionary
-            let directory = Directory::instance();
+            let repository = RepositoryManager::get_class_repository();
             let item_id = value.get("$id").unwrap().as_str().unwrap();
 
             // parse the element
@@ -79,7 +79,7 @@ impl Model {
                 match Class::from_definition(item_id, key, first_item) {
                     Ok(class) => {
                         classes.push(class.clone());
-                        directory.add(item_id.to_string(), Some(class), HashSet::new());
+                        repository.add(item_id.to_string(), Some(class), HashSet::new());
                     },
                     Err(e) => return Err(format!("Error processing interface '{}': {}", key, e)),
                 }
@@ -87,7 +87,7 @@ impl Model {
                 // If the element has an `anyOf` field, add it to the `interfaces` vector
                 match Interface::from_definition( key, value.clone()) {
                     Ok(interface) => {
-                        directory.add_interface(item_id, interface.name.to_string());
+                        repository.add_implementer(item_id, interface.name.to_string());
                         interfaces.push(interface);
                     },
                     Err(e) => return Err(format!("Error processing interface '{}': {}", key, e)),
@@ -97,7 +97,7 @@ impl Model {
                 match Class::from_definition(item_id, key, value.clone()) {
                     Ok(class) => {
                         classes.push(class.clone());
-                        directory.add(item_id.to_string(), Some(class), HashSet::new());
+                        repository.add(item_id.to_string(), Some(class), HashSet::new());
                     },
                     Err(e) => return Err(format!("Error processing interface '{}': {}", key, e)),
                 }

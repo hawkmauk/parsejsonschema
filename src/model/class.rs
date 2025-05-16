@@ -1,4 +1,5 @@
 use std::collections::HashSet;
+use std::hash::{Hash, Hasher};
 
 use serde_json::Value;
 use super::Property;
@@ -14,6 +15,20 @@ pub struct Class {
     // The properties that the Element contains
     pub properties: HashSet<Property>,
 }
+
+impl Hash for Class {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.id.hash(state);
+    }
+}
+
+impl PartialEq for Class {
+    fn eq(&self, other: &Self) -> bool {
+        self.id == other.id
+    }
+}
+
+impl Eq for Class {}
 
 impl Class {
     pub fn from_definition(id: &str, name: &str, definition: Value) -> Result<Self, String> {

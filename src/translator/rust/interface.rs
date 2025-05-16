@@ -1,10 +1,12 @@
-use crate::directory::Directory;
-use crate::model::{Interface, Named};
+use crate::repository::{RepositoryManager, Repository};
+use crate::model::{Interface, Ref};
 use crate::translator::rust::ModuleNameDecorator;
+use crate::translator::rust::datatype::r#ref;
 use crate::writer::rust::add_rust_header;
 use super::DERIVE;
+
 pub fn translate(t: &Interface) -> String {
-    let dictionary = Directory::instance();
+    let class_repository = RepositoryManager::get_class_repository();
 
     let mut code = String::new();
     code.push_str(DERIVE);
@@ -12,8 +14,14 @@ pub fn translate(t: &Interface) -> String {
         .implementations
         .iter()
         .map(|id| {
-            let entry = ModuleNameDecorator::new(dictionary.find(id).unwrap());
-            format!("   {}(crate::{}::{})", entry.name(), entry.module_name(), entry.name())
+            let r#ref = Ref {
+                datatype: id.to_string(),
+                is_composite: false
+            };
+            let reference = r#ref::translate(&r#ref);
+
+            let entry = ModuleNameDecorator::new(class_repository.find(id).unwrap());
+            format!("   {}({})", entry.name(), reference)
         })
         .collect::<Vec<_>>()
         .join(",\n");

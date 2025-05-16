@@ -1,17 +1,17 @@
 use crate::model::{DatatypeKind, Enum, Class, Interface};
+use crate::repository::entry::TraitEntry;
 use super::Translator;
 mod r#enum;
 mod class;
 mod datatype;
 mod interface;
 mod property;
-use crate::cli::Args;
-
+mod r#trait;
 pub struct LalrpopTranslator;
 
 impl Translator<String> for LalrpopTranslator {
 
-    fn translate_class(kind: &Class, args: &Args) -> String {
+    fn translate_class(kind: &Class) -> String {
         class::translate(kind)
     }
     fn translate_datatype(kind: &DatatypeKind) -> String {
@@ -29,6 +29,10 @@ impl Translator<String> for LalrpopTranslator {
     
     fn translate_interface(kind: &Interface) -> String {
         interface::translate(kind)
+    }
+
+    fn translate_trait(kind: &TraitEntry) -> String {
+        r#trait::translate(kind)
     }
 
 }

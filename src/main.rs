@@ -1,23 +1,35 @@
 mod cli;
-mod directory;
+mod repository;
 mod schema;
 mod model;
 mod translator;
 mod util;
 mod writer;
+mod config;
+mod identity_trait;
 
-use cli::Args;
+use cli::Cli;
+use config::Config;
 use model::Model;
 use schema::Schema;
 use writer::{Writer, RustWriter};
 
 fn main() {
     // Parse command-line arguments
-    let args = Args::parse_args();
+    let args = Cli::parse_args();
+    Config::init(args.clone());
 
-    // Get absolute paths
-    let schema_path = args.schema_absolute();
-    let output_path = args.output_absolute();
+
+    // Get absolute paths from config
+    let config = Config::instance();
+
+    // Create the identity trait only if embed_references is false
+    if !config.embed_references() {
+        identity_trait::create_identity_trait();
+    }
+
+    let schema_path = config.schema_absolute();
+    let output_path = config.output_absolute();
 
     println!("Schema path: {}", schema_path.display());
     println!("Output path: {}", output_path.display());
@@ -55,9 +67,9 @@ fn main() {
     };
 
     println!("Writing model: {}", model.id);
-    match args.format {
+    match config.format() {
         cli::OutputFormat::Rust => {
-            let rust_writer = RustWriter::new(args, model, output_path.clone());
+            let rust_writer = RustWriter::new( model, output_path.clone());
             match rust_writer.write() {
                 Ok(_) => println!("Schema written to {}", output_path.display()),
                 Err(e) => eprintln!("Error: {}", e),
@@ -71,6 +83,4 @@ fn main() {
             };
         },
     }
-
-
 }

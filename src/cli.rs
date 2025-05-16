@@ -1,23 +1,47 @@
 use clap::Parser;
 use std::path::{Path, PathBuf};
 
+#[derive(clap::ValueEnum, Clone, Debug)]
+pub enum OutputFormat {
+    Rust,
+    Lalrpop
+}
 /// Command-line arguments structure
-#[derive(Parser, Debug)]
+#[derive(Parser, Debug, Clone)]
 #[command(author, version, about, long_about = None)]
-pub struct Args {
+pub struct Cli {
     /// Path to the JSON schema file (supports relative paths)
     #[arg(short, long, help = "Path to the input JSON schema file")]
     pub schema: PathBuf,
 
     /// Output path for the generated Rust file (supports relative paths)
-    #[arg(short, long, default_value = "generated_structs.rs", help = "Path for the output Rust file")]
+    #[arg(short, long, default_value = "./temp", help = "Path for the output Rust files")]
     pub output: PathBuf,
+
+    /// format of the output
+    #[arg(short, long, help = "Format of the output", default_value = "rust", value_enum)]
+    pub format: OutputFormat,
+
+    #[arg(long, help = "Use composition for any_of properties", default_value = "false")]
+    pub use_composition: bool,
+
+    #[arg(long, help = "Use UUID references for properties that reference other schema objects", default_value = "false")]
+    pub embed_references: bool,
+
+    #[arg(long, help = "Identity property of the elements", default_value = "id")]
+    pub identity: String,
+
+    #[arg(long, help = "Name of the Identity trait to be created for references", default_value = "Identity")]
+    pub identity_trait: String,
+
+    #[arg(long, help = "Name of the ModelObject trait to be created", default_value = "ModelObject")]
+    pub model_object: String
 }
 
-impl Args {
+impl Cli {
     /// Parse the command-line arguments
     pub fn parse_args() -> Self {
-        Args::parse()
+        Cli::parse()
     }
 
     /// Get the absolute path of the schema file
@@ -41,5 +65,4 @@ impl Args {
                 .join(self.output.file_name().unwrap())
         })
     }
-
 }

@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+
 use serde_json::Value;
 mod r#enum;
 pub use r#enum::Enum;
@@ -11,10 +13,12 @@ pub mod datatype;
 pub use datatype::{Array, BaseFormat, OneOf, Ref};
 mod named;
 pub use named::Named;
-use crate::directory::Directory;
+mod has_properties;
+pub use has_properties::HasProperties;
+use crate::repository::{RepositoryManager, Repository};
 
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub enum DatatypeKind {
     Array(Box<Array>),
     BaseFormat(Box<BaseFormat>),
@@ -48,10 +52,8 @@ impl Model {
         // Iterate through the definitions in `$defs`
         for (key, value) in defs {
             // add the definition to the dictionary
-            let directory = Directory::instance();
-            if let Some(id) = value.get("$id").and_then(|v| v.as_str()) {
-                directory.add(id.to_string(), key.to_string(), Vec::new());
-            }
+            let repository = RepositoryManager::get_class_repository();
+            let item_id = value.get("$id").unwrap().as_str().unwrap();
 
             // parse the element
             if value.get("enum").is_some() {
@@ -61,6 +63,7 @@ impl Model {
                     Err(e) => return Err(format!("Error processing enum '{}': {}", key, e)),
                 }
             } else if value.get("anyOf").is_some() {
+
                 // Add it as a class initially
                 let any_of_array = value
                     .get("anyOf")
@@ -73,24 +76,30 @@ impl Model {
                     .ok_or_else(|| format!("'anyOf' array is empty for '{}'", key))? // Step 3
                     .clone();
 
-                match Class::from_definition(key, first_item) {
-                    Ok(class) => classes.push(class),
+                match Class::from_definition(item_id, key, first_item) {
+                    Ok(class) => {
+                        classes.push(class.clone());
+                        repository.add(item_id.to_string(), Some(class), HashSet::new());
+                    },
                     Err(e) => return Err(format!("Error processing interface '{}': {}", key, e)),
                 }
 
                 // If the element has an `anyOf` field, add it to the `interfaces` vector
-                match Interface::from_definition(key, value.clone()) {
+                match Interface::from_definition( key, value.clone()) {
                     Ok(interface) => {
-                        directory.add_interface(value.get("$id").unwrap().as_str().unwrap(), interface.name.to_string());
+                        repository.add_implementer(item_id, interface.name.to_string());
                         interfaces.push(interface);
                     },
                     Err(e) => return Err(format!("Error processing interface '{}': {}", key, e)),
                 }
             } else {
                 // Otherwise, add it to the `classes` vector
-                match Class::from_definition(key, value.clone()) {
-                    Ok(class) => classes.push(class),
-                    Err(e) => return Err(format!("Error processing class '{}': {}", key, e)),
+                match Class::from_definition(item_id, key, value.clone()) {
+                    Ok(class) => {
+                        classes.push(class.clone());
+                        repository.add(item_id.to_string(), Some(class), HashSet::new());
+                    },
+                    Err(e) => return Err(format!("Error processing interface '{}': {}", key, e)),
                 }
             }
         }

@@ -3,7 +3,7 @@ use serde_json::Value;
 use crate::model::DatatypeKind;
 
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct OneOf {
     pub datatype: DatatypeKind,
 }

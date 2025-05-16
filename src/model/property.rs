@@ -1,3 +1,6 @@
+use std::collections::HashSet;
+use std::hash::{Hash, Hasher};
+
 use crate::util::sanitize_field_name;
 use super::datatype;
 use super::DatatypeKind;
@@ -13,6 +16,23 @@ pub struct Property {
     pub format: Option<String>,
     pub value: Option<String>
 }
+
+// Implement PartialEq to compare only the `name` field
+impl PartialEq for Property {
+    fn eq(&self, other: &Self) -> bool {
+        self.name == other.name
+    }
+}
+
+// Implement Hash to hash only the `name` field
+impl Hash for Property {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.name.hash(state);
+    }
+}
+
+// Eq is a marker trait that depends on PartialEq
+impl Eq for Property {}
 
 impl Property {
     pub fn from_definition(name: &str, definition: Value) -> Result<Property, String> {
@@ -34,7 +54,7 @@ impl Property {
         })
     }
 
-    pub fn from_definition_array(properties: Value) -> Result<Vec<Property>, String> {
+    pub fn from_definition_array(properties: Value) -> Result<HashSet<Property>, String> {
         // Expect `properties` to be an object directly
         let defs = properties
             .as_object()
@@ -44,7 +64,7 @@ impl Property {
         let schema_properties = defs
             .iter()
             .map(|(name, def)| Property::from_definition(name, def.clone()))
-            .collect::<Result<Vec<_>, _>>()?;
+            .collect::<Result<HashSet<_>, _>>()?;
 
         Ok(schema_properties)
     }

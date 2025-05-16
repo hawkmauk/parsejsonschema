@@ -1,8 +1,9 @@
 use std::collections::HashSet;
 
-use crate::directory::Directory;
-use crate::model::{DatatypeKind, HasProperties, Named, Ref};
-use crate::util::to_snake_case;
+use crate::config::Config;
+use crate::repository::{RepositoryManager, Repository};
+use crate::model::{BaseFormat, DatatypeKind, HasProperties, Named, Ref};
+use crate::util::{sanitize_field_name, to_snake_case};
 
 use super::Class;
 use crate::model::Property;
@@ -30,12 +31,12 @@ impl HasProperties for CompositionDecorator {
     /// or a combination of subject + interface-based properties.
     fn properties(&self) -> HashSet<Property> {
         // Acquire a directory singleton (or however you do this).
-        let directory = Directory::instance();
+        let class_repository = RepositoryManager::get_class_repository();
 
         // Attempt to find an entry for self.subject.id in the directory.
-        match directory.find(&self.subject.id) {
+        match class_repository.find(&self.subject.id) {
             Ok(extends) => {
-                if extends.interface.is_empty() {
+                if extends.implemented_by.is_empty() {
                     // If there are no interfaces, just return the subject's properties verbatim.
                     self.subject.properties.clone()
                 } else {
@@ -44,12 +45,12 @@ impl HasProperties for CompositionDecorator {
                     // "interface property" that composes them.
                     let mut new_props = self.subject.properties.clone();
 
-                    for interface_id in &extends.interface {
+                    for interface_id in &extends.implemented_by {
                         if interface_id == &self.subject.id {
                             return new_props
                         }
                         // For each interface ID, find its directory entry.
-                        if let Ok(interface_entry) = directory.find(interface_id) {
+                        if let Ok(interface_entry) = class_repository.find(interface_id) {
                             let interface_class = interface_entry.class.unwrap();
                             let interface_props = interface_class.properties();
 
@@ -74,6 +75,22 @@ impl HasProperties for CompositionDecorator {
                             // Combine the difference with our new interface property.
                             let mut final_props = difference;
                             final_props.insert(interface_property);
+                            
+                            let config = Config::instance();
+                            // Create a new UUID property
+                            let sanitized_identity: String = sanitize_field_name(config.identity());
+
+                            let uuid_property = Property {
+                                original_name: config.identity().to_string(),
+                                name: sanitized_identity,
+                                datatype: Some(DatatypeKind::BaseFormat(Box::new(BaseFormat {
+                                    datatype: "String".to_string()
+                                }))),
+                                format: Some("uuid".to_string()),
+                                value: None
+                            };
+
+                            final_props.insert(uuid_property);
 
                             new_props = final_props;
                         }

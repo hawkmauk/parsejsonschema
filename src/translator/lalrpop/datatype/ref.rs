@@ -1,9 +1,10 @@
-use crate::directory::Directory;
-use crate::model::{Ref, Named};
+use crate::repository::{RepositoryManager, Repository};
+use crate::model::Named;
+use crate::model::Ref;
 
 pub fn translate(ref_datatype: &Ref) -> String {
-    let dictionary = Directory::instance();
-    match dictionary.find(&ref_datatype.datatype) {
+    let class_repository = RepositoryManager::get_class_repository();
+    match class_repository.find(&ref_datatype.datatype) {
         Ok(element) => {
             format!("{}", element.name())
         },

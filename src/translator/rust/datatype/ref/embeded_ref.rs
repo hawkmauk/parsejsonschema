@@ -1,13 +1,13 @@
-use crate::directory::Directory;
+use crate::repository::{RepositoryManager, Repository};
 use crate::model::{Ref, Named};
 use crate::util::to_snake_case;
-use super::super::ModuleNameDecorator;
+use crate::translator::rust::ModuleNameDecorator;
 
 pub fn translate(ref_datatype: &Ref) -> String {
-    let dictionary = Directory::instance();
+    let class_repository = RepositoryManager::get_class_repository();
     let datatype: String;
 
-    match dictionary.find(&ref_datatype.datatype) {
+    match class_repository.find(&ref_datatype.datatype) {
         Ok(element) => {
             let decorated_def = ModuleNameDecorator::new(element);
             datatype = format!("crate::{}::{}", decorated_def.module_name(), decorated_def.name())

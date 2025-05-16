@@ -5,27 +5,23 @@ mod class;
 mod property;
 mod module_name_decorator;
 mod composition_decorator;
-mod reference_decorator;
+mod r#trait;
 
 pub use composition_decorator::CompositionDecorator;
 pub use module_name_decorator::ModuleNameDecorator;
-pub use reference_decorator::ReferenceDecorator;
-use crate::model::{DatatypeKind, Enum, Class, Interface};
+
+
+use crate::{config::Config, model::{Class, DatatypeKind, Enum, Interface}, repository::entry::TraitEntry};
 use super::Translator;
-use crate::cli::Args;
 
 pub struct RustTranslator;
 
 impl Translator<String> for RustTranslator {
-    fn translate_class(kind: &Class, args: &Args) -> String {
-        if args.use_composition {
+    fn translate_class(kind: &Class) -> String {
+        let config = Config::instance();
+        if config.use_composition() {
             let decorator = CompositionDecorator::new(kind.clone());
-            if args.reference_with_uuid {
-                let reference_decorator = ReferenceDecorator::new(decorator, args.clone());
-                class::translate(&reference_decorator)
-            } else {
-                class::translate(&decorator)
-            }
+            class::translate(&decorator)
         } else {
             class::translate(kind)
         }
@@ -35,7 +31,7 @@ impl Translator<String> for RustTranslator {
             DatatypeKind::Array(a)   => datatype::array::translate(a),
             DatatypeKind::BaseFormat(b)    => datatype::base::translate(b),
             DatatypeKind::Ref(r)     => datatype::r#ref::translate(r),
-            DatatypeKind::OneOf(o)   => datatype::one_of::translate(o),
+            DatatypeKind::OneOf(o)   => datatype::one_of::translate(o ),
         }
     }
     
@@ -45,6 +41,10 @@ impl Translator<String> for RustTranslator {
     
     fn translate_interface(kind: &Interface) -> String {
         interface::translate(kind)
+    }
+
+    fn translate_trait(kind: &TraitEntry) -> String {
+        r#trait::translate(kind)
     }
 }
 

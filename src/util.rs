@@ -33,6 +33,11 @@ static RUST_KEYWORDS: &[&str] = &[
     "priv", "try", "typeof", "unsized", "virtual", "yield",
 ];
 
+pub fn remove_generic_parameters(name: &str) -> String {
+    let re = Regex::new(r"<.*>").unwrap();
+    re.replace_all(name, "").to_string()
+}
+
 /// Naively sanitize a field name by:
 /// 1) If it begins with '@', replace that '@' with 'at_'.
 /// 2) Replace non-alphanumeric characters with '_'.

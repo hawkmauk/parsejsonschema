@@ -9,7 +9,7 @@ pub enum OutputFormat {
 /// Command-line arguments structure
 #[derive(Parser, Debug, Clone)]
 #[command(author, version, about, long_about = None)]
-pub struct Args {
+pub struct Cli {
     /// Path to the JSON schema file (supports relative paths)
     #[arg(short, long, help = "Path to the input JSON schema file")]
     pub schema: PathBuf,
@@ -26,16 +26,22 @@ pub struct Args {
     pub use_composition: bool,
 
     #[arg(long, help = "Use UUID references for properties that reference other schema objects", default_value = "false")]
-    pub reference_with_uuid: bool,
+    pub embed_references: bool,
 
     #[arg(long, help = "Identity property of the elements", default_value = "id")]
-    pub identity: String
+    pub identity: String,
+
+    #[arg(long, help = "Name of the Identity trait to be created for references", default_value = "Identity")]
+    pub identity_trait: String,
+
+    #[arg(long, help = "Name of the ModelObject trait to be created", default_value = "ModelObject")]
+    pub model_object: String
 }
 
-impl Args {
+impl Cli {
     /// Parse the command-line arguments
     pub fn parse_args() -> Self {
-        Args::parse()
+        Cli::parse()
     }
 
     /// Get the absolute path of the schema file

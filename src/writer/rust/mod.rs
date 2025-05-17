@@ -6,20 +6,15 @@ mod lib;
 pub use lib::LibWriter;
 use regex::Regex;
 pub use crate::model::Model;
-use crate::model::{Class, Enum, Interface, Named};
+use crate::model::{Class, Enum, Named};
 use crate::repository::entry::TraitEntry;
 use crate::repository::RepositoryManager;
 use crate::translator::rust::ModuleNameDecorator;
 use crate::translator::{Translator, RustTranslator};
-use crate::util::add_header;
 mod model_object;
 use crate::writer::rust::model_object::ModelObjectWriter;
 use crate::Config;
 use super::Writer;
-
-pub fn add_rust_header( str: String ) -> String {
-    add_header( format!("use serde::{{Serialize, Deserialize}};\n\n{}", str) )
-}
 
 pub struct RustWriter{
     model: Model,
@@ -32,14 +27,6 @@ impl RustWriter {
             model,
             output_dir
         }
-    }
-
-    fn translate_enum(&self, element: &Enum) -> String {
-        RustTranslator::translate_enum(element)
-    }
-
-    fn translate_interface(&self, element: &Interface) -> String {
-        RustTranslator::translate_interface(element)
     }
 
     fn translate_class(&self, element: &Class) -> String {

@@ -1,5 +1,5 @@
 use crate::repository::{RepositoryManager, Repository};
-use crate::model::{Interface, Named};
+use crate::model::Interface;
 use crate::translator::rust::ModuleNameDecorator;
 pub fn translate(t: &Interface) -> String {
     let class_repository = RepositoryManager::get_class_repository();

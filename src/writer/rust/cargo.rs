@@ -5,7 +5,8 @@ pub struct CargoWriter {
     serde: String,
     serde_json: String,
     uuid: String,
-    chrono: String
+    chrono: String,
+    derive_builder: String
 }
 
 impl CargoWriter {
@@ -18,7 +19,8 @@ impl CargoWriter {
             serde: "1.0".to_string(),
             serde_json: "1.0".to_string(),
             uuid: "1.12".to_string(),
-            chrono: "0.4".to_string()
+            chrono: "0.4".to_string(),
+            derive_builder: "0.20.2".to_string()
         }
     }
 
@@ -39,6 +41,7 @@ path = \"src/lib.rs\"
 serde = {{ version = \"{}\", features = [\"derive\"] }}
 serde_json = \"{}\"
 chrono = {{ version = \"{}\", features = [\"serde\"] }}  # With serialization support
+derive_builder = \"{}\"
 
 [dependencies.uuid]
 version = \"{}\"
@@ -56,6 +59,7 @@ features = [
     self.serde,
     self.serde_json,
     self.chrono,
+    self.derive_builder,
     self.uuid
 ).as_str());
 

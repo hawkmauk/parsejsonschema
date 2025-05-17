@@ -21,7 +21,8 @@
             },
             "args": [
                 "--schema=${workspaceFolder}/test/KerML.json",
-                "--output=${workspaceFolder}/temp"
+                "--output=${workspaceFolder}/temp",
+                "--with-builder"
             ],
             "cwd": "${workspaceFolder}"
         },

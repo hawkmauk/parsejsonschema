@@ -1,5 +1,5 @@
 use crate::repository::{RepositoryManager, Repository};
-use crate::model::{Named, Ref};
+use crate::model::Ref;
 use crate::util::to_snake_case;
 use crate::translator::rust::ModuleNameDecorator;
 use crate::Config;

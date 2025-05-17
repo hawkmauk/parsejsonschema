@@ -2,14 +2,14 @@ use crate::repository::{RepositoryManager, Repository};
 use crate::model::{Interface, Ref};
 use crate::translator::rust::ModuleNameDecorator;
 use crate::translator::rust::datatype::r#ref;
-use crate::writer::rust::add_rust_header;
-use super::DERIVE;
+use super::add_rust_header;
+use super::DERIVE_STRING;
 
 pub fn translate(t: &Interface) -> String {
     let class_repository = RepositoryManager::get_class_repository();
 
     let mut code = String::new();
-    code.push_str(DERIVE);
+    code.push_str(DERIVE_STRING);
     let implementations = t
         .implementations
         .iter()

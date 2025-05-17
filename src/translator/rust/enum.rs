@@ -1,13 +1,12 @@
 use crate::model::Enum;
 use crate::util::to_pascal_case;
-use crate::writer::rust::add_rust_header;
-use super::DERIVE;
+use super::{add_rust_header, DERIVE_STRING};
 
 pub fn translate(e: &Enum) -> String {
     let mut code = String::new();
 
     // Add the enum header with the name
-    code.push_str(DERIVE);
+    code.push_str(DERIVE_STRING);
     code.push_str(&format!("pub enum {} {{\n", e.name));
 
     // Add each variant

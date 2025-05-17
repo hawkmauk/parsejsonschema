@@ -26,8 +26,13 @@ impl Config {
     }
 
     /// Check if composition is enabled
-    pub fn use_composition(&self) -> bool {
-        self.args.use_composition
+    pub fn with_composition(&self) -> bool {
+        self.args.with_composition
+    }
+
+    /// Returns whether builder pattern should be generated
+    pub fn with_builder(&self) -> bool {
+        self.args.with_builder
     }
 
     /// Check if UUID references are enabled

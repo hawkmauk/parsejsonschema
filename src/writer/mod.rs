@@ -1,7 +1,5 @@
 pub mod rust;
 pub use rust::RustWriter;
-pub mod lalrpop;
-pub use lalrpop::LalrpopWriter;
 
 use std::io::{Result, Write};
 use std::path::Path;

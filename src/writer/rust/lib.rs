@@ -1,4 +1,4 @@
-use crate::model::{Model, Named};
+use crate::model::Model;
 use crate::repository::RepositoryManager;
 use crate::translator::rust::ModuleNameDecorator;
 use crate::util::{remove_generic_parameters, to_snake_case};

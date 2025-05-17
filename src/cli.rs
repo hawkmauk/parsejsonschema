@@ -1,10 +1,9 @@
 use clap::Parser;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 
 #[derive(clap::ValueEnum, Clone, Debug)]
 pub enum OutputFormat {
-    Rust,
-    Lalrpop
+    Rust
 }
 /// Command-line arguments structure
 #[derive(Parser, Debug, Clone)]
@@ -23,7 +22,10 @@ pub struct Cli {
     pub format: OutputFormat,
 
     #[arg(long, help = "Use composition for any_of properties", default_value = "false")]
-    pub use_composition: bool,
+    pub with_composition: bool,
+
+    #[arg(long, help = "Create a builder pattern for the structs", default_value = "false")]
+    pub with_builder: bool,
 
     #[arg(long, help = "Use UUID references for properties that reference other schema objects", default_value = "false")]
     pub embed_references: bool,
@@ -42,27 +44,5 @@ impl Cli {
     /// Parse the command-line arguments
     pub fn parse_args() -> Self {
         Cli::parse()
-    }
-
-    /// Get the absolute path of the schema file
-    pub fn schema_absolute(&self) -> PathBuf {
-        self.schema.canonicalize().unwrap_or_else(|_| {
-            panic!(
-                "Failed to resolve the schema file path: {:?}",
-                self.schema
-            )
-        })
-    }
-
-    /// Get the absolute path of the output file
-    pub fn output_absolute(&self) -> PathBuf {
-        self.output.canonicalize().unwrap_or_else(|_| {
-            // If the output file doesn't exist, canonicalize its parent directory
-            let parent = self.output.parent().unwrap_or_else(|| Path::new("."));
-            parent
-                .canonicalize()
-                .unwrap_or_else(|_| panic!("Failed to resolve the output path: {:?}", self.output))
-                .join(self.output.file_name().unwrap())
-        })
     }
 }

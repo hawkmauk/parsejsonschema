@@ -36,8 +36,15 @@ pub fn create_identity_trait() {
     generic_properties.insert(phantom_property.clone());
 
     // create a new generic class
-    let generic_class_name = format!("{}<T>", config.identity_trait());
+    let config = Config::instance();
+    let generic_class_name: String;
+    if config.with_builder() {
+        generic_class_name = format!("{}<T: Default>", config.identity_trait());
+    } else {
+        generic_class_name = format!("{}", config.identity_trait());
+    }
     let generic_class_id = format!("/ParseJsonSchema/{}", config.identity_trait() );
+
     let generic_class = Class {
         id: generic_class_id.clone(),
         name: generic_class_name.clone(),

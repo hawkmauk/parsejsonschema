@@ -120,18 +120,29 @@ Input JSON Schema:
 }
 ```
 
-Generated Rust Code:
+#### Generated Rust Code:
+
+
 ```rust
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct AnyOfElement {
     #[serde(rename = "@id")]
-    pub id: Option<String>,
+    pub id: String,
     
     #[serde(rename = "@type")]
-    pub element_type: Option<String>,
-    
-    // Composed relationship
-    pub another_element: Option<AnotherElement>,
+    pub element_type: String
+}
+```
+
+```rust
+// Auto-generated. Do not modify.
+
+use serde::{Serialize, Deserialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum AnyOfElementKind {
+   AnyOfElement(Box<crate::identity::AnyOfElementIdentity>),
+   AnotherElement(Box<crate::identity::AnotherElementIdentity>)
 }
 ```
 

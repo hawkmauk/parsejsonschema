@@ -1,93 +1,204 @@
-# parsejsonschema
+# ParseJSONSchema
 
+A Rust command-line tool that generates Rust code from JSON Schema files with advanced support for complex schema patterns including `anyOf`, `oneOf`, and schema references.
 
+## Features
 
-## Getting started
-
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
-
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
-
-## Add your files
-
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/smokey-dog-software/parsejsonschema.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-- [ ] [Set up project integrations](https://gitlab.com/smokey-dog-software/parsejsonschema/-/settings/integrations)
-
-## Collaborate with your team
-
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+- **JSON Schema to Rust Code Generation**: Converts JSON Schema definitions into idiomatic Rust structs and enums
+- **Advanced Schema Pattern Support**: 
+  - Handles `anyOf` patterns with composition and inheritance-like behavior
+  - Supports `oneOf` patterns as Rust `Option` types
+  - Resolves schema references (`$ref`) and comments (`$comment`)
+- **Flexible Output Options**:
+  - Snake_case field naming with `#[serde(rename = "...")]` attributes
+  - Optional builder pattern generation
+  - Configurable identity traits for reference handling
+- **Smart Type Resolution**: Automatically resolves `serde_json::Value` to concrete types based on schema definitions
+- **Composition Support**: Reduces duplication by identifying shared element sets and creating abstract elements
 
 ## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+
+### Prerequisites
+
+- Rust 1.70+ (2021 edition)
+- Cargo
+
+### Build from Source
+
+```bash
+git clone <repository-url>
+cd parsejsonschema
+cargo build --release
+```
+
+The binary will be available at `target/release/parsejsonschema`.
 
 ## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+### Basic Usage
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+```bash
+parsejsonschema --schema <path-to-schema.json> --output <output-directory>
+```
+
+### Command Line Options
+
+| Option | Short | Description | Default |
+|--------|-------|-------------|---------|
+| `--schema` | `-s` | Path to the input JSON schema file | Required |
+| `--output` | `-o` | Output directory for generated Rust files | `./temp` |
+| `--format` | `-f` | Output format (currently only `rust`) | `rust` |
+| `--with-composition` | | Use composition for `anyOf` properties | `false` |
+| `--with-builder` | | Generate builder pattern for structs | `false` |
+| `--embed-references` | | Embed references instead of using UUID references | `false` |
+| `--identity` | | Identity property name for elements | `id` |
+| `--identity-trait` | | Name of the Identity trait for references | `Identity` |
+| `--model-object` | | Name of the ModelObject trait | `ModelObject` |
+
+### Examples
+
+#### Basic Schema Conversion
+
+```bash
+# Convert a simple JSON schema to Rust code
+parsejsonschema --schema ./schemas/user.json --output ./generated
+```
+
+#### Advanced Usage with Composition
+
+```bash
+# Generate code with composition support and builder patterns
+parsejsonschema \
+  --schema ./schemas/complex.json \
+  --output ./src/models \
+  --with-composition \
+  --with-builder \
+  --identity-trait "Identifiable"
+```
+
+#### Working with Large Schemas
+
+```bash
+# Process large schemas like KerML or SysML
+parsejsonschema \
+  --schema ./test/kerml.json \
+  --output ./generated/kerml \
+  --with-composition \
+  --embed-references
+```
+
+## Schema Pattern Handling
+
+### anyOf Pattern Transformation
+
+The tool intelligently handles `anyOf` patterns by:
+
+1. **Extracting Base Properties**: Finds the `object` type within `anyOf` and promotes its properties to the parent element
+2. **Creating Composition Relationships**: Converts `$ref` entries in `anyOf` to composition relationships
+3. **Reducing Duplication**: Replaces matching property sets with single typed properties
+
+**Example Transformation:**
+
+Input JSON Schema:
+```json
+{
+  "AnyOfElement": {
+    "$id": "https://example.com/AnyOfElement",
+    "anyOf": [
+      {
+        "type": "object",
+        "properties": {
+          "@id": { "type": "string", "format": "uuid" },
+          "@type": { "type": "string", "const": "Element" }
+        }
+      },
+      {
+        "$ref": "https://example.com/AnotherElement"
+      }
+    ]
+  }
+}
+```
+
+Generated Rust Code:
+```rust
+#[derive(Serialize, Deserialize, Debug, Clone)]
+pub struct AnyOfElement {
+    #[serde(rename = "@id")]
+    pub id: Option<String>,
+    
+    #[serde(rename = "@type")]
+    pub element_type: Option<String>,
+    
+    // Composed relationship
+    pub another_element: Option<AnotherElement>,
+}
+```
+
+### oneOf Pattern Support
+
+`oneOf` patterns are converted to Rust `Option` types, using the first child as the base type.
+
+### Reference Resolution
+
+Schema references (`$ref`) are resolved to:
+- Direct type references when `--embed-references` is used
+- UUID-based references with Identity traits when using composition mode
+
+## Generated Code Features
+
+### Serde Integration
+
+All generated structs include:
+- `#[derive(Serialize, Deserialize, Debug, Clone)]`
+- Proper field renaming with `#[serde(rename = "...")]`
+- Snake_case Rust field names with original JSON property names preserved
+
+### Builder Pattern (Optional)
+
+When `--with-builder` is enabled, generates builder structs for easy object construction:
+
+```rust
+let element = AnyOfElementBuilder::new()
+    .id("123e4567-e89b-12d3-a456-426614174000".to_string())
+    .element_type("Element".to_string())
+    .build();
+```
+
+### Identity Traits (Optional)
+
+When using composition mode, generates identity traits for reference handling:
+
+```rust
+pub trait Identity {
+    fn id(&self) -> &str;
+}
+```
+
+## Dependencies
+
+- `clap` (4.5.26) - Command-line argument parsing
+- `serde` (1.0.217) - Serialization framework
+- `serde_json` (1.0.135) - JSON support
+- `regex` (1.11.1) - Pattern matching
+- `lazy_static` (1.5.0) - Static initialization
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
+4. Push to the branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
 
 ## License
-For open source projects, say how it is licensed.
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+[Add your license information here]
+
+## Examples
+
+The `test/` directory contains example schemas:
+- `kerml.json` - KerML (Kernel Modeling Language) schema
+- `sysml2.json` - SysML v2 schema
+
+These can be used to test the tool's capabilities with complex, real-world schemas.

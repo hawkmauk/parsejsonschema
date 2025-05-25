@@ -14,7 +14,7 @@ impl CargoWriter {
     pub fn new(name: &str) -> Self {
         Self {
             name: name.to_string(),
-            version: "0.1.0".to_string(),
+            version: "1.0.0".to_string(),
             edition: "2021".to_string(),
             serde: "1.0".to_string(),
             serde_json: "1.0".to_string(),
